@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Korea Travel Ledger</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #f4f1ee;
+    color: #1e1712;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 50px;
+  }
+
+  .header {
+    background: #fffdf9;
+    border-bottom: 1px solid #ddd6ce;
+    padding: 18px 18px 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 14px; }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 22px; line-height: 1.1; }
+  .header h1 em {
+    display: block; font-family: 'DM Sans', sans-serif; font-style: normal;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+    background: linear-gradient(90deg, #e85d26, #d63e8a, #8b5cf6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 3px;
+  }
+  .header-total { text-align: right; }
+  .hlbl { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #a8998f; font-weight: 500; }
+  .hamt {
+    font-family: 'DM Serif Display', serif; font-size: 22px;
+    background: linear-gradient(135deg, #e85d26, #d63e8a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hsub { font-size: 11px; color: #a8998f; margin-top: 1px; }
+
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    flex: 1; padding: 10px 4px 12px; border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    color: #a8998f; cursor: pointer; border-bottom: 2.5px solid transparent; transition: all 0.2s;
+  }
+  .tab.active { color: #1e1712; border-bottom-color: #e85d26; }
+
+  .container { padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: #fffdf9; border-radius: 18px; padding: 18px;
+    box-shadow: 0 2px 18px rgba(30,23,18,0.07); margin-bottom: 14px; border: 1px solid #ddd6ce;
+  }
+  .card-title { font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 16px; }
+
+  label {
+    display: block; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: #a8998f; font-weight: 600; margin-bottom: 5px;
+  }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; padding: 11px 13px; border: 1.5px solid #ddd6ce; border-radius: 11px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1e1712;
+    background: #fffdf9; appearance: none; -webkit-appearance: none; outline: none; transition: border-color 0.2s;
+  }
+  select:focus, input:focus { border-color: #e85d26; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-full { margin-bottom: 10px; }
+
+  .cur-toggle { display: flex; border: 1.5px solid #ddd6ce; border-radius: 11px; overflow: hidden; }
+  .cur-btn {
+    flex: 1; padding: 11px 6px; border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    color: #6b5e57; cursor: pointer; transition: all 0.2s;
+  }
+  .cur-btn.active { background: #e85d26; color: #fff; }
+
+  .btn-add {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #e85d26, #d63e8a);
+    color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity 0.2s, transform 0.1s; margin-top: 4px;
+  }
+  .btn-add:active { opacity: 0.85; transform: scale(0.98); }
+
+  .sum-banner {
+    border-radius: 18px; padding: 22px 20px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #e85d26 0%, #d63e8a 55%, #8b5cf6 100%);
+    color: #fff; position: relative; overflow: hidden;
+  }
+  .sum-banner::before {
+    content: ''; position: absolute; right: -24px; top: -24px;
+    width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,0.1);
+  }
+  .sum-banner::after {
+    content: ''; position: absolute; right: 40px; bottom: -34px;
+    width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.07);
+  }
+  .s-lbl { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.8; font-weight: 600; }
+  .s-amt { font-family: 'DM Serif Display', serif; font-size: 38px; margin: 4px 0 2px; letter-spacing: -0.5px; }
+  .s-sub { font-size: 12px; opacity: 0.72; }
+
+  .sec-lbl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #a8998f; font-weight: 600; margin-bottom: 10px; padding: 0 2px; }
+
+  .cat-grid { display: flex; flex-direction: column; gap: 10px; }
+  .cat-card { border-radius: 14px; padding: 14px 15px; display: flex; align-items: center; gap: 13px; border: 1px solid transparent; }
+  .cat-icon { font-size: 20px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 12px; flex-shrink: 0; }
+  .cat-info { flex: 1; min-width: 0; }
+  .cat-name { font-size: 13px; font-weight: 600; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-bar-wrap { height: 4px; background: rgba(0,0,0,0.1); border-radius: 99px; overflow: hidden; }
+  .cat-bar { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  .cat-right { text-align: right; flex-shrink: 0; }
+  .cat-amt { font-family: 'DM Serif Display', serif; font-size: 15px; white-space: nowrap; }
+  .cat-pct { font-size: 11px; opacity: 0.6; margin-top: 1px; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .filter-row select { flex: 1; font-size: 13px; }
+  .rec-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .rec-item { border-radius: 13px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; border: 1px solid transparent; position: relative; }
+  .rec-icon { font-size: 18px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 10px; flex-shrink: 0; }
+  .rec-info { flex: 1; min-width: 0; }
+  .rec-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 2px; }
+  .rec-note { font-size: 13px; color: #1e1712; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-right { text-align: right; flex-shrink: 0; padding-right: 20px; }
+  .rec-amt { font-family: 'DM Serif Display', serif; font-size: 15px; color: #1e1712; white-space: nowrap; }
+  .rec-cny { font-size: 11px; color: #a8998f; margin-top: 1px; }
+  .btn-del {
+    position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; border-radius: 50%;
+    border: none; background: rgba(0,0,0,0.08); color: #a8998f; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; transition: all 0.15s;
+  }
+  .btn-del:active { background: rgba(220,60,60,0.2); color: #c0392b; }
+
+  .empty { text-align: center; padding: 40px 20px; color: #a8998f; }
+  .empty .e-ico { font-size: 34px; margin-bottom: 10px; }
+  .empty .e-txt { font-size: 14px; }
+
+  .rate-note {
+    text-align: center; font-size: 11px; color: #a8998f; margin-top: 12px;
+    padding: 9px 12px; background: #fffdf9; border-radius: 10px; border: 1px solid #ddd6ce;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e1712; color: #fff; padding: 10px 22px; border-radius: 99px;
+    font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transition: all 0.28s; z-index: 999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1><em>🇰🇷 Korea Trip</em>Travel Ledger</h1>
+    <div class="header-total">
+      <div class="hlbl">Total Spent</div>
+      <div class="hamt" id="hTotal">¥0.00</div>
+      <div class="hsub" id="hCount">0 entries</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('add')">＋ Add</button>
+    <button class="tab" onclick="switchTab('summary')">Summary</button>
+    <button class="tab" onclick="switchTab('records')">Records</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="view active" id="view-add">
+    <div class="card">
+      <div class="card-title">New Entry</div>
+      <div class="form-full">
+        <label>Category</label>
+        <select id="inp-cat">
+          <option value="Transport">🚇 Transport</option>
+          <option value="Hotel">🏨 Hotel</option>
+          <option value="Food & Beverage">🍜 Food &amp; Beverage</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Souvenir">🎁 Souvenir</option>
+          <option value="Entrance Fee">🎟️ Entrance Fee</option>
+          <option value="Activity / Experience">🎭 Activity / Experience</option>
+          <option value="Rental Service">🛵 Rental Service</option>
+          <option value="Telecommunication">📱 Telecommunication</option>
+          <option value="Emergency Expense">🚑 Emergency Expense</option>
+          <option value="Insurance">🛡️ Insurance</option>
+          <option value="Currency Exchange">💱 Currency Exchange</option>
+          <option value="Tips & Gratuity">🤝 Tips &amp; Gratuity</option>
+          <option value="Others">📦 Others</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Amount</label>
+          <input type="number" id="inp-amount" placeholder="0" inputmode="decimal" min="0" step="any">
+        </div>
+        <div>
+          <label>Currency</label>
+          <div class="cur-toggle">
+            <button class="cur-btn active" id="btn-krw" onclick="setCur('KRW')">₩ KRW</button>
+            <button class="cur-btn" id="btn-cny" onclick="setCur('CNY')">¥ CNY</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-full">
+        <label>Note (optional)</label>
+        <input type="text" id="inp-note" placeholder="e.g. Subway T-money top-up" maxlength="60">
+      </div>
+      <button class="btn-add" onclick="addEntry()">Add Entry</button>
+    </div>
+    <div class="rate-note">Exchange rate: ₩1 = ¥0.004526 &nbsp;·&nbsp; ₩10,000 ≈ ¥45.26</div>
+  </div>
+
+  <div class="view" id="view-summary">
+    <div class="sum-banner">
+      <div class="s-lbl">Total Expenditure (CNY)</div>
+      <div class="s-amt" id="sumAmt">¥0.00</div>
+      <div class="s-sub" id="sumSub">Across 0 entries</div>
+    </div>
+    <div class="sec-lbl">Breakdown by Category</div>
+    <div class="cat-grid" id="catGrid">
+      <div class="empty"><div class="e-ico">🧾</div><div class="e-txt">No entries yet</div></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-records">
+    <div class="filter-row">
+      <select id="filter-cat" onchange="renderRecords()">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+    <div class="rec-list" id="recList">
+      <div class="empty"><div class="e-ico">📋</div><div class="e-txt">No records yet</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RATE = 0.004526;
+const CATS = {
+  'Transport':             { icon:'🚇', color:'#3b7dd8', bg:'#eaf1fc', soft:'#c5daf7' },
+  'Hotel':                 { icon:'🏨', color:'#8b5cf6', bg:'#f3effe', soft:'#d8c6fb' },
+  'Food & Beverage':       { icon:'🍜', color:'#e85d26', bg:'#fef0ea', soft:'#faccb3' },
+  'Shopping':              { icon:'🛍️', color:'#d63e8a', bg:'#fdeef6', soft:'#f8bedb' },
+  'Souvenir':              { icon:'🎁', color:'#c4862a', bg:'#fef6e9', soft:'#f6d9a3' },
+  'Entrance Fee':          { icon:'🎟️', color:'#0f9d7e', bg:'#e6f8f5', soft:'#a3e4d7' },
+  'Activity / Experience': { icon:'🎭', color:'#e84066', bg:'#fde9ee', soft:'#f8b4c4' },
+  'Rental Service':        { icon:'🛵', color:'#5b8c2a', bg:'#eef6e5', soft:'#c3e296' },
+  'Telecommunication':     { icon:'📱', color:'#1a9fd4', bg:'#e5f5fd', soft:'#9fd8f3' },
+  'Emergency Expense':     { icon:'🚑', color:'#d43b3b', bg:'#fdeaea', soft:'#f4aaaa' },
+  'Insurance':             { icon:'🛡️', color:'#2e86a3', bg:'#e6f3f8', soft:'#9fd2e5' },
+  'Currency Exchange':     { icon:'💱', color:'#7a6d2e', bg:'#f7f4e5', soft:'#ddd5a0' },
+  'Tips & Gratuity':       { icon:'🤝', color:'#9a4f8a', bg:'#f8eef6', soft:'#e3bcdb' },
+  'Others':                { icon:'📦', color:'#5f6b7a', bg:'#eef0f3', soft:'#c4cad3' },
+};
+
+let entries = JSON.parse(localStorage.getItem('kr_v2_entries') || '[]');
+let currency = 'KRW';
+
+function save() { localStorage.setItem('kr_v2_entries', JSON.stringify(entries)); }
+function toCNY(a,c) { return c==='KRW' ? a*RATE : a; }
+function fmtRaw(a,c) { return c==='KRW' ? '₩'+Math.round(a).toLocaleString() : '¥'+a.toFixed(2); }
+function fmtCNY(n) { return '¥'+n.toFixed(2); }
+
+function setCur(c) {
+  currency = c;
+  document.getElementById('btn-krw').classList.toggle('active', c==='KRW');
+  document.getElementById('btn-cny').classList.toggle('active', c==='CNY');
+}
+
+function addEntry() {
+  const cat = document.getElementById('inp-cat').value;
+  const amount = parseFloat(document.getElementById('inp-amount').value);
+  const note = document.getElementById('inp-note').value.trim();
+  if (!amount || amount <= 0) { toast('Please enter a valid amount'); return; }
+  entries.push({ id: Date.now(), cat, amount, currency, note });
+  save();
+  document.getElementById('inp-amount').value = '';
+  document.getElementById('inp-note').value = '';
+  updateHeader();
+  toast('Entry added ✓');
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  save(); renderRecords(); renderSummary(); updateHeader();
+  toast('Entry deleted');
+}
+
+function updateHeader() {
+  const total = entries.reduce((s,e) => s+toCNY(e.amount,e.currency), 0);
+  document.getElementById('hTotal').textContent = fmtCNY(total);
+  const n = entries.length;
+  document.getElementById('hCount').textContent = n+' entr'+(n===1?'y':'ies');
+}
+
+function renderSummary() {
+  const total = entries.reduce((s,e) => s+toCNY(e.amount,e.currency), 0);
+  document.getElementById('sumAmt').textContent = fmtCNY(total);
+  const n = entries.length;
+  document.getElementById('sumSub').textContent = 'Across '+n+' entr'+(n===1?'y':'ies');
+  const bycat = {};
+  entries.forEach(e => { bycat[e.cat] = (bycat[e.cat]||0)+toCNY(e.amount,e.currency); });
+  const sorted = Object.entries(bycat).sort((a,b)=>b[1]-a[1]);
+  const grid = document.getElementById('catGrid');
+  if (!sorted.length) { grid.innerHTML='<div class="empty"><div class="e-ico">🧾</div><div class="e-txt">No entries yet</div></div>'; return; }
+  grid.innerHTML = sorted.map(([cat,amt]) => {
+    const pct = total>0 ? amt/total*100 : 0;
+    const c = CATS[cat]||CATS['Others'];
+    return `<div class="cat-card" style="background:${c.bg};border-color:${c.soft}">
+      <div class="cat-icon" style="background:${c.soft}">${c.icon}</div>
+      <div class="cat-info">
+        <div class="cat-name" style="color:${c.color}">${cat}</div>
+        <div class="cat-bar-wrap"><div class="cat-bar" style="width:${pct.toFixed(1)}%;background:${c.color}"></div></div>
+      </div>
+      <div class="cat-right">
+        <div class="cat-amt" style="color:${c.color}">${fmtCNY(amt)}</div>
+        <div class="cat-pct" style="color:${c.color}">${pct.toFixed(1)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRecords() {
+  const filterCat = document.getElementById('filter-cat').value;
+  const sel = document.getElementById('filter-cat');
+  const usedCats = [...new Set(entries.map(e=>e.cat))];
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Categories</option>'+
+    usedCats.map(c=>`<option value="${c}" ${cur===c?'selected':''}>${(CATS[c]||CATS['Others']).icon} ${c}</option>`).join('');
+  const filtered = (filterCat ? entries.filter(e=>e.cat===filterCat) : entries).slice().reverse();
+  const list = document.getElementById('recList');
+  if (!filtered.length) { list.innerHTML='<div class="empty"><div class="e-ico">📋</div><div class="e-txt">No records'+(filterCat?' in this category':' yet')+'</div></div>'; return; }
+  list.innerHTML = filtered.map(e => {
+    const c = CATS[e.cat]||CATS['Others'];
+    const cny = toCNY(e.amount,e.currency);
+    const showSub = e.currency==='KRW';
+    return `<div class="rec-item" style="background:${c.bg};border-color:${c.soft}">
+      <div class="rec-icon" style="background:${c.soft}">${c.icon}</div>
+      <div class="rec-info">
+        <div class="rec-cat" style="color:${c.color}">${e.cat}</div>
+        <div class="rec-note">${e.note||'—'}</div>
+      </div>
+      <div class="rec-right">
+        <div class="rec-amt">${fmtRaw(e.amount,e.currency)}</div>
+        ${showSub?`<div class="rec-cny">${fmtCNY(cny)}</div>`:''}
+      </div>
+      <button class="btn-del" onclick="deleteEntry(${e.id})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['add','summary','records'][i]===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if(tab==='summary') renderSummary();
+  if(tab==='records') renderRecords();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+updateHeader();
+</script>
+</body>
+</html>
